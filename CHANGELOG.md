@@ -12,6 +12,22 @@ what moved. See
 
 ## [Unreleased]
 
+### Added
+
+- `docs-zensical.yml` reusable workflow: builds a Zensical site with
+  `build-zensical` and deploys it to GitHub Pages, the way `docs-pandoc.yml`
+  does for Pandoc. Pull requests build but do not deploy. Using
+  `build-zensical` and `deploy-site` alone uploads the site but never
+  publishes it, because the deploy needs a job of its own.
+
+### Fixed
+
+- `deploy-site`’s description pointed at a `pages-deploy.yml` that does not
+  exist. It now points at the deploy jobs in `docs-pandoc.yml` and
+  `docs-zensical.yml`.
+- The README’s “Building the pipeline yourself” example now includes the
+  deploy job it needs to publish anything.
+
 ## [1.6.1] - 2026-11-20
 
 ### Changed

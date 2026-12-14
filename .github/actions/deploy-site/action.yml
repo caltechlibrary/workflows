@@ -5,8 +5,10 @@ description: >-
   everything from here on is the same.
 
   The deploy itself is not here. actions/deploy-pages needs a job-level
-  `environment:`, which a composite action cannot declare, so it lives in the
-  calling workflow's deploy job or in pages-deploy.yml.
+  `environment:` and `pages: write` / `id-token: write` permissions, which a
+  composite action cannot declare, so it lives in a deploy job of the calling
+  workflow. The deploy jobs in docs-pandoc.yml and docs-zensical.yml are the
+  model to copy, or call one of those workflows instead.
 
 inputs:
   path:
