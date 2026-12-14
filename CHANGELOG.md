@@ -12,6 +12,8 @@ what moved. See
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-14
+
 ### Added
 
 - `docs-zensical.yml` reusable workflow: builds a Zensical site with
@@ -187,7 +189,8 @@ what moved. See
 - The shared Caltech Pandoc theme in `pandoc/`, overridable per project.
 - Architecture decision records in `docs/decisions/`.
 
-[Unreleased]: https://github.com/caltechlibrary/workflows/compare/v1.6.1...HEAD
+[Unreleased]: https://github.com/caltechlibrary/workflows/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/caltechlibrary/workflows/compare/v1.6.1...v1.7.0
 [1.6.1]: https://github.com/caltechlibrary/workflows/compare/v1.6.0...v1.6.1
 [1.6.0]: https://github.com/caltechlibrary/workflows/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/caltechlibrary/workflows/compare/v1.4.0...v1.5.0
