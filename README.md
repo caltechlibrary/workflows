@@ -31,6 +31,10 @@ decision instead of a rewrite.
 | `build-python-dist` | Checks a Python package’s versions agree, builds and checks its sdist and wheel |
 | `prepare-release` | Sets a new version, or a major, minor, or patch bump, in every file that records one, and dates the changelog |
 
+For documentation there are two reusable workflows that build and deploy in
+one call: `docs-pandoc.yml` (see [Quick start](#quick-start)) and
+`docs-zensical.yml` (see [Zensical](#zensical)).
+
 For Python packages there is also `python-tests.yml`, a reusable workflow that
 runs pytest across Python versions. See [Python packages](#python-packages).
 And `release.yml` releases a new version from one input; see
@@ -100,6 +104,24 @@ jobs:
 
       - uses: caltechlibrary/workflows/.github/actions/build-zensical@v1
       - uses: caltechlibrary/workflows/.github/actions/deploy-site@v1
+
+  # deploy-site only uploads the site. Publishing it takes a job of its own,
+  # because actions/deploy-pages needs a job-level environment and
+  # permissions, which a composite action cannot declare. Without this job
+  # the build succeeds and nothing is ever published.
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
 ```
 
 Dropping the shared workflow and writing your own job is a normal, supported
@@ -120,6 +142,8 @@ and theme versions, so nothing is pinned centrally:
 - uses: caltechlibrary/workflows/.github/actions/deploy-site@v1
 ```
 
+Add the same `deploy` job as above to publish it.
+
 Two things it does differently from the hand-written Sphinx workflows in the
 org. `setup-python`'s built-in `cache: pip` replaces the upgrade-pip /
 pip-cache-dir / `actions/cache` sequence those carry. And the build writes
@@ -130,6 +154,47 @@ If you are moving off `peaceiris/actions-gh-pages`, `deploy-site` puts you on
 the Pages artifact flow and the `gh-pages` branch stops being needed.
 
 ### Zensical
+
+For a Zensical site, `docs-zensical.yml` does the build and the deploy in one
+call, the way `docs-pandoc.yml` does for Pandoc. Add
+`.github/workflows/docs.yml`:
+
+```yaml
+name: Docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  docs:
+    uses: caltechlibrary/workflows/.github/workflows/docs-zensical.yml@v1
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+```
+
+Then set **Settings → Pages → Source** to *GitHub Actions*. Pull requests build
+the site but do not deploy it.
+
+#### Inputs for `docs-zensical.yml`
+
+| Name | Default | What it does |
+| --- | --- | --- |
+| `config` | auto | `zensical.toml` or `mkdocs.yml` |
+| `site-dir` | `site` | Where Zensical writes the site; change only if your config overrides the default |
+| `clean` | `true` | Clear the build cache first |
+| `strict` | `false` | Abort the build on warnings |
+| `zensical-version` | pinned by `build-zensical` | Raise deliberately; Zensical is pre-1.0 and ships every few days |
+| `python-version` | `3.x` | Python used to install Zensical |
+| `pre-build` | — | Shell command to run before building, e.g. `npm run build` |
+| `runs-on` | `ubuntu-latest` | Runner label |
+
+To assemble the steps yourself instead, see
+[Building the pipeline yourself](#building-the-pipeline-yourself); remember the
+`deploy` job.
 
 `build-zensical` reads `zensical.toml` **or** `mkdocs.yml`, so a project coming
 from MkDocs can point it at the config it already has. Zensical ships its own
